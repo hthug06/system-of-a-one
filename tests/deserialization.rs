@@ -25,7 +25,18 @@ fn test_deserialize_system_one_decision() {
             },
             "urgency": {
                 "type": "score",
-                "score": 0.75
+                "score": 1.7,
+                "confidence": 0.55,
+                "legend": {
+                    "0": "Can wait",
+                    "1": "Needs attention this week",
+                    "2": "Needs attention today"
+                },
+                "probabilities": {
+                    "0": 0.1,
+                    "1": 0.1,
+                    "2": 0.8
+                }
             }
         },
         "usage": {
@@ -65,9 +76,16 @@ fn test_deserialize_system_one_decision() {
 
     // Check Score variant (testing #[serde(default)] on optional confidence)
     match decision.answers.get("urgency") {
-        Some(TaskResult::Score { score, confidence }) => {
-            assert!((score - 0.75).abs() < f64::EPSILON);
-            assert_eq!(*confidence, None);
+        Some(TaskResult::Score {
+            score,
+            confidence,
+            legend,
+            probabilities,
+        }) => {
+            assert!((score - 1.7).abs() < f64::EPSILON);
+            assert_eq!(*confidence, 0.55);
+            assert_eq!(legend.get("2"), Some(&"Needs attention today".to_string()));
+            assert_eq!(probabilities.get("2"), Some(&0.8));
         }
         other => panic!("Expected Score variant, got {:?}", other),
     }

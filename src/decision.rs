@@ -1,4 +1,4 @@
-use std::collections::{BTreeMap, HashMap};
+use std::collections::BTreeMap;
 
 use serde::Deserialize;
 
@@ -63,16 +63,19 @@ pub enum TaskResult {
         /// Confidence score associated with the selected `choice` (typically in `[0.0, 1.0]`).
         confidence: f64,
         /// Full probability distribution across all candidate labels.
-        probabilities: HashMap<String, f64>,
+        probabilities: BTreeMap<String, f64>,
     },
 
     /// Numeric scoring output (`"type": "score"`).
     Score {
         /// Predicted numeric score.
         score: f64,
-        /// Optional confidence score for the prediction, if provided by the model.
-        #[serde(default)]
-        confidence: Option<f64>,
+        /// Confidence score for the prediction.
+        confidence: f64,
+        /// Legend of all `criteria`.
+        legend: BTreeMap<String, String>,
+        /// Full probability distribution across all candidate labels.
+        probabilities: BTreeMap<String, f64>,
     },
 }
 
